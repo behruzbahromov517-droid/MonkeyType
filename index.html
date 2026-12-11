@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TezYoz — Tez Yozish Mashqi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header id="app-header" class="header">
+    <div class="container header-inner">
+      <button type="button" id="brand-btn" class="brand">
+        <span class="brand-icon" aria-hidden="true">⌨</span>
+        <span>TezYoz</span>
+      </button>
+
+      <nav class="nav-links" aria-label="Asosiy menyu">
+        <button type="button" class="nav-btn active" data-view="test">Test</button>
+        <button type="button" class="nav-btn" data-view="history">Natijalar</button>
+      </nav>
+
+      <button type="button" id="theme-toggle" class="theme-btn" aria-label="Rejimni almashtirish">
+        <span id="theme-label">Yorug'</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container main">
+    <!-- TEST SAHIFASI -->
+    <section id="view-test" class="view">
+      <!-- Sozlamalar paneli -->
+      <div id="config-bar" class="config-bar">
+        <div class="config-group">
+          <button type="button" id="btn-punct" class="cfg-btn">@ Tinish</button>
+          <button type="button" id="btn-num" class="cfg-btn"># Raqamlar</button>
+        </div>
+
+        <div class="config-divider"></div>
+
+        <div class="config-group" id="mode-group">
+          <button type="button" class="cfg-btn active" data-mode="time">Vaqt</button>
+          <button type="button" class="cfg-btn" data-mode="words">So'zlar</button>
+          <button type="button" class="cfg-btn" data-mode="quote">Iqtibos</button>
+        </div>
+
+        <div class="config-divider" id="sub-divider"></div>
+
+        <div class="config-group" id="sub-options"></div>
+
+        <div class="config-group ml-auto" id="lang-group">
+          <button type="button" class="cfg-btn active" data-lang="en">English</button>
+          <button type="button" class="cfg-btn" data-lang="uz">O'zbekcha</button>
+          <button type="button" class="cfg-btn" data-lang="code">Kod</button>
+        </div>
+      </div>
+
+      <!-- Yozish maydoni -->
+      <div id="typing-stage" class="typing-stage">
+        <div class="hud">
+          <span id="hud-progress" class="hud-progress">30s</span>
+          <span id="hud-live" class="hud-live hidden">
+            <strong id="hud-wpm">0</strong> WPM · <strong id="hud-acc">100%</strong> aniqlik
+          </span>
+        </div>
+
+        <div id="typing-box" class="typing-box">
+          <input
+            id="typing-input"
+            type="text"
+            autocapitalize="none"
+            autocorrect="off"
+            autocomplete="off"
+            spellcheck="false"
+            enterkeyhint="next"
+            inputmode="text"
+            aria-label="Matn yozish maydoni"
+          />
+
+          <div id="words-viewport" class="words-viewport">
+            <div id="words-container" class="words-container">
+              <span id="caret" class="caret"></span>
+            </div>
+          </div>
+
+          <div id="focus-overlay" class="focus-overlay">
+            <div class="focus-prompt">Yozishni boshlash uchun bosing</div>
+          </div>
+        </div>
+
+        <p id="quote-author" class="quote-author hidden"></p>
+
+        <div class="stage-actions">
+          <button type="button" id="restart-btn" class="action-btn">↻ Qayta boshlash</button>
+        </div>
+        <p class="shortcut-hint">Kompyuterda: <kbd>Tab</kbd> + <kbd>Enter</kbd> yoki <kbd>Esc</kbd> — qayta boshlash</p>
+      </div>
+
+      <!-- Natijalar ekrani -->
+      <div id="results-stage" class="results-stage hidden">
+        <div class="results-grid">
+          <div class="card kpi-card">
+            <div id="res-new-best" class="best-badge hidden">★ Yangi shaxsiy rekord!</div>
+            <div class="kpi-item">
+              <span class="muted">Tezlik (WPM)</span>
+              <strong id="res-wpm" class="kpi-big accent">0</strong>
+            </div>
+            <div class="kpi-item">
+              <span class="muted">Aniqlik</span>
+              <strong id="res-acc" class="kpi-big">100%</strong>
+            </div>
+            <div id="res-meta" class="res-meta muted"></div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="chart-head">
+              <span>Vaqt bo'yicha tezlik grafigi</span>
+              <span class="muted">WPM (oltin) · Raw (kulrang)</span>
+            </div>
+            <svg id="res-chart" viewBox="0 0 640 190" class="res-chart"></svg>
+          </div>
+        </div>
+
+        <div class="sub-stats">
+          <div class="card stat-mini"><span class="muted">Raw WPM</span><strong id="res-raw">0</strong></div>
+          <div class="card stat-mini"><span class="muted">Izchillik</span><strong id="res-cons">100%</strong></div>
+          <div class="card stat-mini"><span class="muted">Belgilar (T/X/Q/O)</span><strong id="res-chars">0/0/0/0</strong></div>
+          <div class="card stat-mini"><span class="muted">Davomiylik</span><strong id="res-time">0s</strong></div>
+        </div>
+
+        <div class="stage-actions">
+          <button type="button" id="next-test-btn" class="primary-btn">Keyingi test →</button>
+          <button type="button" id="repeat-test-btn" class="action-btn">Shu matnni qayta yozish</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TARIX SAHIFASI -->
+    <section id="view-history" class="view hidden">
+      <div class="history-head">
+        <div>
+          <h1>Shaxsiy natijalar</h1>
+          <p class="muted">Natijalar brauzeringizda saqlanadi</p>
+        </div>
+        <div class="history-actions">
+          <button type="button" id="clear-history-btn" class="danger-btn">Tarixni tozalash</button>
+          <button type="button" id="back-test-btn" class="primary-btn">Testga qaytish</button>
+        </div>
+      </div>
+
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>WPM</th>
+              <th>Raw</th>
+              <th>Aniqlik</th>
+              <th>Rejim</th>
+              <th>Til</th>
+              <th>Sana</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+        <p id="history-empty" class="empty-msg hidden">Hali birorta test yakunlanmagan.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
